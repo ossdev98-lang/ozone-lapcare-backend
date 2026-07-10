@@ -127,3 +127,27 @@ exports.removeCoupon = async (req, res) => {
     return success(res, null, 'Coupon removed');
   } catch (err) { return error(res, err.message); }
 };
+
+exports.mergeGuestCart = async (req, res) => {
+  try {
+    const { items = [] } = req.body;
+    if (!Array.isArray(items) || !items.length) return success(res, null, 'No guest items to merge');
+    const cart = await getOrCreateCart(req.user.id);
+    for (const guestItem of items) {
+      if (!guestItem.productId) continue;
+      const product = await Product.findByPk(guestItem.productId);
+      if (!product || product.status !== 'active') continue;
+      const addQty = Math.max(1, parseInt(guestItem.quantity) || 1);
+      const existing = await CartItem.findOne({ where: { cartId: cart.id, productId: guestItem.productId } });
+      if (existing) {
+        const newQty = existing.quantity + addQty;
+        if (product.stock < newQty) continue;
+        await existing.update({ quantity: newQty });
+      } else {
+        if (product.stock < addQty) continue;
+        await CartItem.create({ cartId: cart.id, productId: guestItem.productId, quantity: addQty, price: product.isFlashSale && product.flashSalePrice ? product.flashSalePrice : product.price });
+      }
+    }
+    return success(res, null, 'Guest cart merged');
+  } catch (err) { return error(res, err.message); }
+};

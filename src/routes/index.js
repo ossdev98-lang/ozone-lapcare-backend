@@ -29,6 +29,7 @@ router.delete('/cart/:itemId', authenticate, cartCtrl.removeFromCart);
 router.delete('/cart', authenticate, cartCtrl.clearCart);
 router.post('/cart/coupon', authenticate, cartCtrl.applyCoupon);
 router.delete('/cart/coupon', authenticate, cartCtrl.removeCoupon);
+router.post('/cart/merge', authenticate, cartCtrl.mergeGuestCart);
 
 // Orders
 router.post('/orders', authenticate, orderCtrl.createOrder);
