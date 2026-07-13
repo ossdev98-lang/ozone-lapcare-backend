@@ -38,8 +38,35 @@ exports.verifyEmail = async (req, res) => {
     const user = await User.findOne({ where });
     if (!user) return error(res, 'Invalid verification code', 400);
 
-    await user.update({ isEmailVerified: true, emailVerifyToken: null });
-    return success(res, null, 'Email verified successfully');
+    if (user.status !== 'active') return error(res, 'Account is disabled', 403);
+
+    const payload = { id: user.id, role: user.role };
+    const accessToken = generateAccessToken(payload);
+    const refreshToken = generateRefreshToken(payload);
+
+    await user.update({ isEmailVerified: true, emailVerifyToken: null, refreshToken });
+
+    return success(res, {
+      accessToken, refreshToken,
+      user: { id: user.id, name: user.name, email: user.email, role: user.role, avatar: user.avatar }
+    }, 'Email verified successfully');
+  } catch (err) {
+    return handleError(res, err);
+  }
+};
+
+exports.resendVerifyOtp = async (req, res) => {
+  try {
+    const { email } = req.body;
+    const user = await User.findOne({ where: { email } });
+    if (!user) return error(res, 'Email not registered', 404);
+    if (user.isEmailVerified) return error(res, 'Email is already verified', 400);
+
+    const otp = generateEmailOtp();
+    await user.update({ emailVerifyToken: otp });
+    await sendEmail({ to: email, subject: 'Verify your email - Ozone Lapcare', html: emailTemplates.verifyEmail(user.name, otp) });
+
+    return success(res, null, 'A new verification code has been sent to your email');
   } catch (err) {
     return handleError(res, err);
   }
