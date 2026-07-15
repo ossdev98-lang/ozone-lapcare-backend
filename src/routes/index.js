@@ -69,6 +69,8 @@ router.delete('/admin/coupons/:id', authenticate, authorize('ADMIN'), misc.delet
 router.get('/repair-services', misc.getRepairServices);
 router.post('/repair-bookings', optionalAuth, misc.createRepairBooking);
 router.get('/repair-bookings/my', authenticate, misc.getMyRepairBookings);
+router.post('/repair-bookings/:id/payment/create-order', authenticate, misc.createRepairPaymentOrder);
+router.post('/repair-bookings/:id/payment/verify', authenticate, misc.verifyRepairPayment);
 router.get('/admin/repair-bookings', authenticate, authorize('ADMIN'), misc.getAllRepairBookings);
 router.put('/admin/repair-bookings/:id', authenticate, authorize('ADMIN'), misc.updateRepairBooking);
 
