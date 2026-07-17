@@ -4,6 +4,7 @@ const misc = require('../controllers/misc.controller');
 const cartCtrl = require('../controllers/cart.controller');
 const orderCtrl = require('../controllers/order.controller');
 const adCtrl = require('../controllers/ad.controller');
+const heroBannerCtrl = require('../controllers/heroBanner.controller');
 const { authenticate, authorize, optionalAuth } = require('../middlewares/auth');
 const { upload } = require('../middlewares/upload');
 
@@ -91,6 +92,13 @@ router.get('/admin/users', authenticate, authorize('ADMIN'), misc.getUsers);
 router.put('/admin/users/:id/status', authenticate, authorize('ADMIN'), misc.updateUserStatus);
 router.post('/admin/whatsapp/broadcast', authenticate, authorize('ADMIN'), misc.sendWhatsappBroadcast);
 router.get('/admin/whatsapp/broadcast-types', authenticate, authorize('ADMIN'), misc.getBroadcastTypes);
+
+// Hero Banners
+router.get('/hero-banners', heroBannerCtrl.getActiveHeroBanners);
+router.get('/admin/hero-banners', authenticate, authorize('ADMIN'), heroBannerCtrl.getAllHeroBanners);
+router.post('/admin/hero-banners', authenticate, authorize('ADMIN'), upload.single('image'), heroBannerCtrl.createHeroBanner);
+router.put('/admin/hero-banners/:id', authenticate, authorize('ADMIN'), upload.single('image'), heroBannerCtrl.updateHeroBanner);
+router.delete('/admin/hero-banners/:id', authenticate, authorize('ADMIN'), heroBannerCtrl.deleteHeroBanner);
 
 // Ads
 router.get('/ads', adCtrl.getAds);
