@@ -9,7 +9,6 @@ exports.getProducts = async (req, res) => {
     const { page = 1, limit = 12, category, brand, minPrice, maxPrice, condition, search, sort = 'createdAt', order = 'DESC', isFeatured, isFlashSale, status } = req.query;
     const where = {};
     if (status) where.status = status;
-    else where.status = 'active';
     if (category) where.categoryId = category;
     if (brand) where.brandId = brand;
     if (condition) where.condition = condition;
@@ -109,6 +108,39 @@ exports.deleteProduct = async (req, res) => {
     if (!product) return error(res, 'Product not found', 404);
     await product.update({ status: 'inactive' });
     return success(res, null, 'Product deleted');
+  } catch (err) {
+    return error(res, err.message);
+  }
+};
+
+exports.markAsSold = async (req, res) => {
+  try {
+    const product = await Product.findByPk(req.params.id);
+    if (!product) return error(res, 'Product not found', 404);
+    await product.update({ stock: 0 });
+    return success(res, null, 'Product marked as sold');
+  } catch (err) {
+    return error(res, err.message);
+  }
+};
+
+exports.deactivateProduct = async (req, res) => {
+  try {
+    const product = await Product.findByPk(req.params.id);
+    if (!product) return error(res, 'Product not found', 404);
+    await product.update({ status: 'inactive' });
+    return success(res, null, 'Product deactivated');
+  } catch (err) {
+    return error(res, err.message);
+  }
+};
+
+exports.activateProduct = async (req, res) => {
+  try {
+    const product = await Product.findByPk(req.params.id);
+    if (!product) return error(res, 'Product not found', 404);
+    await product.update({ status: 'active' });
+    return success(res, null, 'Product activated');
   } catch (err) {
     return error(res, err.message);
   }

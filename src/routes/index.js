@@ -14,6 +14,8 @@ router.get('/categories/:slug', ctrl.getCategory);
 router.post('/categories', authenticate, authorize('ADMIN'), upload.single('image'), ctrl.createCategory);
 router.put('/categories/:id', authenticate, authorize('ADMIN'), upload.single('image'), ctrl.updateCategory);
 router.delete('/categories/:id', authenticate, authorize('ADMIN'), ctrl.deleteCategory);
+router.post('/categories/:id/deactivate', authenticate, authorize('ADMIN'), ctrl.deactivateCategory);
+router.post('/categories/:id/activate', authenticate, authorize('ADMIN'), ctrl.activateCategory);
 
 // Brands
 router.get('/brands', ctrl.getBrands);

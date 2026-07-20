@@ -45,7 +45,31 @@ exports.deleteCategory = async (req, res) => {
     if (!cat) return error(res, 'Category not found', 404);
     await cat.update({ isActive: false });
     return success(res, null, 'Category deleted');
-  } catch (err) { return error(res, err.message); }
+  } catch (err) {
+    return error(res, err.message);
+  }
+};
+
+exports.deactivateCategory = async (req, res) => {
+  try {
+    const cat = await Category.findByPk(req.params.id);
+    if (!cat) return error(res, 'Category not found', 404);
+    await cat.update({ isActive: false });
+    return success(res, null, 'Category deactivated');
+  } catch (err) {
+    return error(res, err.message);
+  }
+};
+
+exports.activateCategory = async (req, res) => {
+  try {
+    const cat = await Category.findByPk(req.params.id);
+    if (!cat) return error(res, 'Category not found', 404);
+    await cat.update({ isActive: true });
+    return success(res, null, 'Category activated');
+  } catch (err) {
+    return error(res, err.message);
+  }
 };
 
 // Brands
