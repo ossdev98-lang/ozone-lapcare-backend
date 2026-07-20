@@ -3,7 +3,7 @@ const { success, error } = require('../utils/response');
 const { Op } = require('sequelize');
 
 const getOrCreateCart = async (userId) => {
-  let cart = await Cart.findOne({ where: { userId }, include: [{ model: CartItem, as: 'items', include: [{ model: Product, as: 'product', include: [{ model: ProductImage, as: 'images', where: { isPrimary: true }, required: false, limit: 1 }] }] }] });
+  let cart = await Cart.findOne({ where: { userId }, include: [{ model: CartItem, as: 'items', include: [{ model: Product, as: 'product', include: [{ model: ProductImage, as: 'images', where: { isPrimary: true }, required: false, limit: 1 }] }] }, { model: Coupon, as: 'coupon' }] });
   if (!cart) cart = await Cart.create({ userId });
   return cart;
 };

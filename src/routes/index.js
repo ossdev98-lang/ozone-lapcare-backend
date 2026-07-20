@@ -26,10 +26,10 @@ router.delete('/brands/:id', authenticate, authorize('ADMIN'), ctrl.deleteBrand)
 router.get('/cart', authenticate, cartCtrl.getCart);
 router.post('/cart', authenticate, cartCtrl.addToCart);
 router.put('/cart/:itemId', authenticate, cartCtrl.updateCartItem);
-router.delete('/cart/:itemId', authenticate, cartCtrl.removeFromCart);
-router.delete('/cart', authenticate, cartCtrl.clearCart);
 router.post('/cart/coupon', authenticate, cartCtrl.applyCoupon);
 router.delete('/cart/coupon', authenticate, cartCtrl.removeCoupon);
+router.delete('/cart/:itemId', authenticate, cartCtrl.removeFromCart);
+router.delete('/cart', authenticate, cartCtrl.clearCart);
 router.post('/cart/merge', authenticate, cartCtrl.mergeGuestCart);
 
 // Orders
