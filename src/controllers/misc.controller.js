@@ -124,6 +124,17 @@ exports.getMyRepairBookings = async (req, res) => {
     return success(res, bookings);
   } catch (err) { return error(res, err.message); }
 };
+exports.mergeRepairBookings = async (req, res) => {
+  try {
+    const { email, name } = req.body;
+    if (!email && !name) return error(res, 'Email or name is required', 400);
+    const where = { userId: null };
+    if (email) where.email = email;
+    if (name) where.name = name;
+    const [updated] = await RepairBooking.update({ userId: req.user.id }, { where });
+    return success(res, { merged: updated }, updated ? 'Bookings merged' : 'No bookings to merge');
+  } catch (err) { return error(res, err.message); }
+};
 exports.getAllRepairBookings = async (req, res) => {
   try { return success(res, await RepairBooking.findAll({ include: [{ model: RepairService, as: 'service' }], order: [['createdAt', 'DESC']] })); } catch (err) { return error(res, err.message); }
 };
