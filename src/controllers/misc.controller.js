@@ -126,12 +126,9 @@ exports.getMyRepairBookings = async (req, res) => {
 };
 exports.mergeRepairBookings = async (req, res) => {
   try {
-    const { email, name } = req.body;
-    if (!email && !name) return error(res, 'Email or name is required', 400);
-    const where = { userId: null };
-    if (email) where.email = email;
-    if (name) where.name = name;
-    const [updated] = await RepairBooking.update({ userId: req.user.id }, { where });
+    const { email } = req.body;
+    if (!email) return error(res, 'Email is required', 400);
+    const [updated] = await RepairBooking.update({ userId: req.user.id }, { where: { email, userId: null } });
     return success(res, { merged: updated }, updated ? 'Bookings merged' : 'No bookings to merge');
   } catch (err) { return error(res, err.message); }
 };
