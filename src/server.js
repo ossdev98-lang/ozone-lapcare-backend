@@ -9,6 +9,7 @@ const path = require('path');
 const { errorHandler, notFound } = require('./middlewares/errorHandler');
 const authRoutes = require('./routes/auth.routes');
 const productRoutes = require('./routes/product.routes');
+const licenseRoutes = require('./routes/license.routes');
 const apiRoutes = require('./routes/index');
 const db = require('./models');
 
@@ -42,6 +43,7 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
+app.use('/api', licenseRoutes);
 app.use('/api', apiRoutes);
 
 // Health Check
