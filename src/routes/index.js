@@ -43,6 +43,8 @@ router.put('/orders/:id/cancel', authenticate, orderCtrl.cancelOrder);
 
 // Admin Orders
 router.get('/admin/orders', authenticate, authorize('ADMIN'), orderCtrl.getAllOrders);
+router.post('/admin/orders', authenticate, authorize('ADMIN'), orderCtrl.createManualOrder);
+router.put('/admin/orders/:id', authenticate, authorize('ADMIN'), orderCtrl.updateOrder);
 router.put('/admin/orders/:id/status', authenticate, authorize('ADMIN'), orderCtrl.updateOrderStatus);
 
 // Reviews

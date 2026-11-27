@@ -9,7 +9,7 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.ENUM('pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled', 'returned'),
       defaultValue: 'pending',
     },
-    paymentMethod: { type: DataTypes.ENUM('cod', 'razorpay', 'cashfree'), defaultValue: 'cod' },
+    paymentMethod: { type: DataTypes.ENUM('cod', 'razorpay', 'cashfree', 'cash on delivery', 'card', 'online', 'upi'), defaultValue: 'cod' },
     paymentStatus: { type: DataTypes.ENUM('pending', 'paid', 'failed', 'refunded'), defaultValue: 'pending' },
     paymentId: { type: DataTypes.STRING },
     razorpayOrderId: { type: DataTypes.STRING },
@@ -26,6 +26,14 @@ module.exports = (sequelize, DataTypes) => {
     deliveredAt: { type: DataTypes.DATE },
     cancelledAt: { type: DataTypes.DATE },
     cancelReason: { type: DataTypes.STRING },
+    // Manual order fields
+    customerName: { type: DataTypes.STRING },
+    customerEmail: { type: DataTypes.STRING },
+    customerPhone: { type: DataTypes.STRING },
+    serviceType: { type: DataTypes.STRING },
+    laptopDetails: { type: DataTypes.JSONB },
+    dispatchDetails: { type: DataTypes.JSONB },
+    isManualOrder: { type: DataTypes.BOOLEAN, defaultValue: false },
   });
   Order.associate = (models) => {
     Order.belongsTo(models.User, { foreignKey: 'userId', as: 'user' });

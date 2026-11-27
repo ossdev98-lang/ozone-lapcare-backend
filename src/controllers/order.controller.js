@@ -162,3 +162,124 @@ exports.verifyPayment = async (req, res) => {
     return success(res, null, 'Payment verified successfully');
   } catch (err) { return error(res, err.message); }
 };
+
+// Admin: Create manual order
+exports.createManualOrder = async (req, res) => {
+  const t = await Order.sequelize.transaction();
+  try {
+    const {
+      customerName, customerEmail, customerPhone,
+      laptopDetails, serviceType, amount, paymentMethod,
+      dispatchDetails, notes, status = 'pending'
+    } = req.body;
+
+    // Validate required fields
+    if (!customerName || !customerEmail || !customerPhone) {
+      return error(res, 'Customer name, email, and phone are required', 400);
+    }
+    if (!laptopDetails?.brand || !laptopDetails?.model || !laptopDetails?.serialNumber) {
+      return error(res, 'Laptop brand, model, and serial number are required', 400);
+    }
+    if (!amount || amount <= 0) {
+      return error(res, 'Valid amount is required', 400);
+    }
+    if (!dispatchDetails?.to?.name || !dispatchDetails?.to?.phone || !dispatchDetails?.to?.address ||
+        !dispatchDetails?.to?.city || !dispatchDetails?.to?.state || !dispatchDetails?.to?.pincode) {
+      return error(res, 'Complete dispatch address is required', 400);
+    }
+
+    // Find or create a user for this order (optional - link to existing user by email)
+    let user = await User.findOne({ where: { email: customerEmail } });
+    if (!user) {
+      user = await User.create({
+        name: customerName,
+        email: customerEmail,
+        phone: customerPhone,
+        password: crypto.randomBytes(16).toString('hex'), // random password
+        role: 'USER',
+        isVerified: true,
+      }, { transaction: t });
+    }
+
+    const order = await Order.create({
+      orderNumber: generateOrderNumber(),
+      userId: user.id,
+      status,
+      paymentMethod: paymentMethod || 'cod',
+      subtotal: amount,
+      discount: 0,
+      taxAmount: 0,
+      shippingCharge: 0,
+      total: amount,
+      notes,
+      shippingAddress: dispatchDetails?.to ? {
+        name: dispatchDetails.to.name,
+        phone: dispatchDetails.to.phone,
+        line1: dispatchDetails.to.address,
+        city: dispatchDetails.to.city,
+        state: dispatchDetails.to.state,
+        pincode: dispatchDetails.to.pincode,
+      } : null,
+      trackingNumber: dispatchDetails?.trackingNumber || null,
+      customerName,
+      customerEmail,
+      customerPhone,
+      serviceType: serviceType || 'repair',
+      laptopDetails,
+      dispatchDetails,
+      isManualOrder: true,
+    }, { transaction: t });
+
+    await t.commit();
+
+    // Notifications
+    await Notification.create({ userId: user.id, title: 'Manual Order Created', message: `Order #${order.orderNumber} has been created`, type: 'order', link: `/orders/${order.id}` });
+
+    return success(res, order, 'Manual order created successfully', 201);
+  } catch (err) {
+    await t.rollback();
+    return error(res, err.message);
+  }
+};
+
+// Admin: Update order (full update)
+exports.updateOrder = async (req, res) => {
+  try {
+    const order = await Order.findByPk(req.params.id);
+    if (!order) return error(res, 'Order not found', 404);
+
+    const {
+      customerName, customerEmail, customerPhone,
+      laptopDetails, serviceType, amount, paymentMethod,
+      status, trackingNumber,
+      dispatchDetails,
+    } = req.body;
+
+    const updateData = {};
+    if (customerName) updateData.customerName = customerName;
+    if (customerEmail) updateData.customerEmail = customerEmail;
+    if (customerPhone) updateData.customerPhone = customerPhone;
+    if (laptopDetails) updateData.laptopDetails = laptopDetails;
+    if (serviceType) updateData.serviceType = serviceType;
+    if (amount) { updateData.total = amount; updateData.subtotal = amount; }
+    if (paymentMethod) updateData.paymentMethod = paymentMethod;
+    if (status) updateData.status = status;
+    if (trackingNumber !== undefined) updateData.trackingNumber = trackingNumber;
+    if (dispatchDetails) updateData.dispatchDetails = dispatchDetails;
+    if (dispatchDetails?.to) {
+      updateData.shippingAddress = {
+        name: dispatchDetails.to.name,
+        phone: dispatchDetails.to.phone,
+        line1: dispatchDetails.to.address,
+        city: dispatchDetails.to.city,
+        state: dispatchDetails.to.state,
+        pincode: dispatchDetails.to.pincode,
+      };
+    }
+
+    await order.update(updateData);
+    return success(res, order, 'Order updated successfully');
+  } catch (err) {
+    return error(res, err.message);
+  }
+};
